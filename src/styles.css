@@ -5,12 +5,12 @@
   --paper-2: #fffdf8;
   --line: rgba(17, 17, 17, 0.17);
   --muted: #625f56;
-  --lime: #d7e5ad;
+  --lime: #e1edb1;
   --teal: #356e68;
-  --coral: #d58b76;
-  --orange: #cf6736;
+  --coral: #e6a07e;
+  --orange: #dd7438;
   --amber: #d7b86c;
-  --blue: #a9c095;
+  --blue: #b6d5a4;
   --shadow: 0 15px 40px rgba(17, 17, 17, 0.1);
   --radius: 8px;
   --max: 1180px;
@@ -1740,12 +1740,12 @@ h3 {
   --paper-2: #fffdf7;
   --line: rgba(23, 32, 25, 0.12);
   --muted: #667064;
-  --lime: #4f7c4a;
+  --lime: #5c9256;
   --teal: #75966f;
-  --coral: #e78245;
-  --orange: #cf6736;
+  --coral: #ee8848;
+  --orange: #dd7438;
   --amber: #e2b44b;
-  --blue: #a9c095;
+  --blue: #b6d5a4;
   --shadow: 0 16px 42px rgba(23, 32, 25, 0.08);
   --radius: 16px;
   --max: 1240px;
@@ -1862,4 +1862,62 @@ h2 { letter-spacing: -.055em; }
   .primary-action, .ghost-action { width: 100%; }
   .chapter-intro { grid-template-columns: 1fr; }
   .concept-row { margin-left: 0; }
+}
+
+/* Guided investigation hovers alternate green and orange without adding clutter. */
+:root {
+  --glow-green: rgba(92, 146, 86, .28);
+  --glow-orange: rgba(238, 136, 72, .25);
+}
+
+.journey-step:hover,
+.journey-step:focus-visible,
+.candidate-row:hover,
+.approach-card:hover,
+.slice-card:hover,
+.research-card:hover {
+  border-color: rgba(92, 146, 86, .52);
+  box-shadow: 0 16px 38px rgba(23, 32, 25, .1), 0 0 0 4px var(--glow-green);
+}
+
+.journey-step:nth-child(even):hover,
+.journey-step:nth-child(even):focus-visible,
+.candidate-row:nth-child(even):hover,
+.approach-card:nth-child(even):hover,
+.slice-card:nth-child(even):hover {
+  border-color: var(--orange);
+  box-shadow: 0 16px 38px rgba(23, 32, 25, .1), 0 0 0 4px var(--glow-orange);
+}
+
+.journey-step:nth-child(even):hover,
+.journey-step:nth-child(even):focus-visible {
+  background: var(--orange);
+}
+
+.journey-step:nth-child(even):hover > span,
+.journey-step:nth-child(even):focus-visible > span {
+  color: var(--orange);
+}
+
+/* Brighter accent fills pair with ink text for accessible compact labels. */
+.chapter-nav a.active,
+.primary-action,
+.orbit-core,
+.journey-step:hover,
+.journey-step:focus-visible,
+.journey-step.active,
+.concept-chip i,
+.metric-card:nth-child(4),
+.chapter-dark .chapter-number,
+.candidate-resource-link:hover,
+.close-drawer {
+  color: var(--ink);
+}
+
+.journey-step.active p,
+.journey-step.active small,
+.journey-step:hover p,
+.journey-step:hover small {
+  color: rgba(23, 32, 25, .72);
+  border-color: rgba(23, 32, 25, .18);
 }

@@ -807,7 +807,7 @@
       x: (index * 67) % 100,
       y: (row.max_probability * 74 + index * 13) % 100,
       r: 2 + row.max_probability * 4,
-      color: row.correct ? "#4f7c4a" : row.predicted === "CONFIRMED" ? "#a9c095" : "#e78245",
+      color: row.correct ? "#5c9256" : row.predicted === "CONFIRMED" ? "#b6d5a4" : "#ee8848",
       phase: index / 4,
     }));
     let frame = 0;
