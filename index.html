@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Candidate Error Lab | KOI Learner</title>
+    <meta
+      name="description"
+      content="A real-data research workbench for Candidate errors in the leakage-conservative exoplanet classifier."
+    />
+    <link rel="stylesheet" href="src/styles.css?v=20260719-3" />
+  </head>
+  <body>
+    <canvas class="sky-canvas" id="skyCanvas" aria-hidden="true"></canvas>
+
+    <button class="guide-reopen" id="guideReopen" type="button" aria-label="Open lab guide">
+      Lab guide
+    </button>
+
+    <aside class="guide-bar" id="guideBar" aria-label="Candidate Error Lab guide">
+      <a class="guide-brand" href="#top" aria-label="Candidate Error Lab home">
+        <span class="brand-mark"></span>
+        <strong>KOI Error Lab</strong>
+      </a>
+      <nav class="chapter-nav" id="chapterNav" aria-label="Lab sections">
+        <a href="#inventory">Inventory</a>
+        <a href="#cohorts">Cohorts</a>
+        <a href="#features">Feature Lens</a>
+        <a href="#slices">Error Slices</a>
+        <a href="#approaches">Approaches</a>
+        <a href="#research">Next Research</a>
+      </nav>
+      <a class="learner-link" href="https://smukilan9-ship-it.github.io/celesta-exoplanet-learner/">Learner</a>
+      <button class="collapse-guide" id="collapseGuide" type="button">Collapse</button>
+    </aside>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Candidate Error Lab · real held-out predictions</p>
+          <h1>Why does the model struggle with Candidate?</h1>
+          <p class="hero-subhead">
+            Follow six questions from the error count to the next testable hypothesis. Every object
+            is a real held-out prediction.
+          </p>
+          <div class="hero-actions">
+            <a class="primary-action" href="#inventory">Start with the error inventory <span aria-hidden="true">→</span></a>
+            <a class="ghost-action" href="data/candidate_error_cohort.csv" download>
+              Export Candidate cohort
+            </a>
+          </div>
+          <p class="hero-proof">
+            Every row shown here is out-of-fold: the predicting model did not train on that row.
+          </p>
+        </div>
+
+        <div class="hero-instrument" aria-label="Candidate error summary">
+          <div class="instrument-top">
+            <span>Candidate misses</span>
+            <strong id="heroErrors">583</strong>
+          </div>
+          <div class="error-orbit" aria-hidden="true">
+            <span class="orbit-label orbit-confirmed">→ Confirmed</span>
+            <span class="orbit-core">Candidate</span>
+            <span class="orbit-label orbit-fp">→ False Positive</span>
+          </div>
+          <div class="instrument-bottom">
+            <div><strong id="heroConfirmed">243</strong><span>missed as Confirmed</span></div>
+            <div><strong id="heroFp">340</strong><span>missed as False Positive</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-onboarding" aria-labelledby="labPathTitle">
+        <div class="onboarding-heading">
+          <span class="eyebrow">Start here · guided investigation</span>
+          <h2 id="labPathTitle">Six questions. One clear research path.</h2>
+          <p>Move left to right, or jump directly to the question you need answered.</p>
+        </div>
+        <div class="evidence-journey" id="candidateJourney"></div>
+      </section>
+
+      <section class="chapter" id="inventory" data-chapter="Inventory">
+        <div class="chapter-intro">
+          <span class="chapter-number">01</span>
+          <div>
+            <h2>The score hides two different Candidate problems.</h2>
+            <p>
+              Real Candidates can be missed, and resolved objects can be incorrectly pulled into
+              Candidate. Both matter for progression.
+            </p>
+          </div>
+        </div>
+        <div class="concept-row" id="inventoryConcepts"></div>
+        <div class="binary-comparison-rule"><span>Why some reported F1 scores are higher</span><p>The resolved-only binary benchmark reaches <strong>0.9775 macro F1</strong> after removing all 1,978 Candidates. The native three-class ensemble reaches <strong>0.8363</strong> across all 9,564 rows. The higher binary value measures an easier two-label task and does not measure Candidate performance.</p></div>
+        <div class="metric-grid" id="inventoryMetrics"></div>
+        <div class="inventory-board" id="inventoryBoard"></div>
+      </section>
+
+      <section class="chapter chapter-dark" id="cohorts" data-chapter="Cohorts">
+        <div class="chapter-intro">
+          <span class="chapter-number">02</span>
+          <div>
+            <h2>Every Candidate row is available for inspection.</h2>
+            <p>
+              Filter final outcomes, confidence, binary-model behavior, and cross-model agreement.
+              Click any point or row to open its complete evidence card.
+            </p>
+          </div>
+        </div>
+        <div class="concept-row" id="cohortConcepts"></div>
+        <div class="explorer-shell">
+          <div class="explorer-panel">
+            <div class="explorer-tools">
+              <label class="search-field">
+                <span>Search</span>
+                <input id="candidateSearch" type="search" aria-label="Search KOI, host ID, or row ID" />
+              </label>
+              <label>
+                <span>Final outcome</span>
+                <select id="cohortFilter" aria-label="Filter Candidate outcome">
+                  <option value="ALL">All outcomes</option>
+                  <option value="Correct Candidate">Correct Candidate</option>
+                  <option value="Missed as Confirmed">Missed as Confirmed</option>
+                  <option value="Missed as False Positive">Missed as False Positive</option>
+                </select>
+              </label>
+              <label>
+                <span>Confidence</span>
+                <select id="confidenceFilter" aria-label="Filter confidence band">
+                  <option value="ALL">All confidence</option>
+                  <option value="Very high">Very high</option>
+                  <option value="Strong">Strong</option>
+                  <option value="Moderate">Moderate</option>
+                  <option value="Boundary">Boundary</option>
+                </select>
+              </label>
+              <label>
+                <span>Binary behavior</span>
+                <select id="binaryFilter" aria-label="Filter binary-model behavior">
+                  <option value="ALL">All binary behavior</option>
+                  <option value="Confirmed-like Candidate">Confirmed-like</option>
+                  <option value="False-positive-like Candidate">False-positive-like</option>
+                  <option value="Ambiguous / disagreement">Ambiguous / disagreement</option>
+                </select>
+              </label>
+              <label>
+                <span>Model agreement</span>
+                <select id="agreementFilter" aria-label="Filter model agreement">
+                  <option value="ALL">All agreement levels</option>
+                  <option value="ALL_WRONG">All 8 baselines wrong</option>
+                  <option value="DISAGREE">Baselines disagree</option>
+                  <option value="HIGH_CONF_ERROR">High-confidence error</option>
+                </select>
+              </label>
+              <label>
+                <span>Sort</span>
+                <select id="candidateSort" aria-label="Sort Candidate rows">
+                  <option value="confidence_desc">Highest confidence</option>
+                  <option value="uncertainty_desc">Most uncertain</option>
+                  <option value="models_wrong_desc">Most baselines wrong</option>
+                  <option value="rowid_asc">Row ID</option>
+                </select>
+              </label>
+            </div>
+            <div class="filter-summary" id="filterSummary"></div>
+            <div class="candidate-table" id="candidateTable"></div>
+            <div class="pagination-row">
+              <button id="prevCandidates" type="button">Previous</button>
+              <span id="candidatePage"></span>
+              <button id="nextCandidates" type="button">Next</button>
+            </div>
+          </div>
+
+          <div class="scatter-panel">
+            <div class="chart-title">
+              <div>
+                <span class="card-tag">Decision map</span>
+                <h3>Binary lean × model disagreement</h3>
+                <p>Right is more Confirmed-like. Higher means the binary models disagree more.</p>
+              </div>
+            </div>
+            <div class="scatter" id="candidateScatter" aria-label="Interactive Candidate behavior map"></div>
+            <div class="scatter-legend">
+              <span><i class="legend-dot correct"></i>Correct Candidate</span>
+              <span><i class="legend-dot confirmed"></i>Missed as Confirmed</span>
+              <span><i class="legend-dot fp"></i>Missed as False Positive</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter" id="features" data-chapter="Feature Lens">
+        <div class="chapter-intro">
+          <span class="chapter-number">03</span>
+          <div>
+            <h2>Compare the measurements behind each error direction.</h2>
+            <p>
+              The Feature Lens contrasts correct Candidates with the two miss cohorts using medians
+              and middle-50% ranges. Differences suggest hypotheses; they do not prove causes.
+            </p>
+          </div>
+        </div>
+        <div class="concept-row" id="featureConcepts"></div>
+        <div class="feature-tabs" id="featureTabs"></div>
+        <div class="feature-workbench" id="featureWorkbench"></div>
+      </section>
+
+      <section class="chapter chapter-offset" id="slices" data-chapter="Error Slices">
+        <div class="chapter-intro">
+          <span class="chapter-number">04</span>
+          <div>
+            <h2>Which Candidate subgroups fail most often?</h2>
+            <p>
+              Slice the Candidate set by physical and data-quality ranges. Every rate keeps its row
+              count visible so a tiny dramatic group cannot masquerade as a robust discovery.
+            </p>
+          </div>
+        </div>
+        <div class="concept-row" id="sliceConcepts"></div>
+        <div class="slice-tabs" id="sliceTabs"></div>
+        <div class="slice-grid" id="sliceGrid"></div>
+      </section>
+
+      <section class="chapter" id="approaches" data-chapter="Approaches">
+        <div class="chapter-intro">
+          <span class="chapter-number">05</span>
+          <div>
+            <h2>Which approaches were tested, which failed, and what did each result establish?</h2>
+            <p>
+              This is not a graveyard of bad ideas. It is evidence showing where another experiment
+              is—and is not—worth spending time.
+            </p>
+          </div>
+        </div>
+        <div class="concept-row" id="approachConcepts"></div>
+        <div class="approach-filter" id="approachFilter"></div>
+        <div class="approach-grid" id="approachGrid"></div>
+      </section>
+
+      <section class="chapter chapter-dark" id="research" data-chapter="Next Research">
+        <div class="chapter-intro">
+          <span class="chapter-number">06</span>
+          <div>
+            <h2>The next move is a targeted test on the existing evidence, not another tuning sweep.</h2>
+            <p>
+              The research queue uses only the organizer-provided table. Each experiment states its
+              success criterion and leakage risk before training.
+            </p>
+          </div>
+        </div>
+        <div class="research-grid" id="researchGrid"></div>
+        <div class="research-handoff">
+          <div>
+            <span class="card-tag">Working artifact</span>
+            <h3>Use the Candidate cohort outside the browser.</h3>
+            <p>
+              The export contains all Candidate outcomes, model votes, binary behavior, nested-rescue
+              changes, and the features used in this lab.
+            </p>
+          </div>
+          <a class="primary-action" href="data/candidate_error_cohort.csv" download>
+            Download research cohort CSV
+          </a>
+        </div>
+        <div class="candidate-resources" id="candidateResources"></div>
+      </section>
+    </main>
+
+    <div class="detail-drawer" id="detailDrawer" aria-hidden="true">
+      <div class="drawer-backdrop" data-close-drawer></div>
+      <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+        <button class="close-drawer" type="button" data-close-drawer aria-label="Close">×</button>
+        <p class="drawer-eyebrow" id="drawerEyebrow"></p>
+        <h3 id="drawerTitle"></h3>
+        <div id="drawerBody"></div>
+      </aside>
+    </div>
+
+    <script src="shared/submission-evidence.js?v=20260718-1"></script>
+    <script src="config.js?v=20260710-2"></script>
+    <script src="data/candidate-error-data.js?v=20260718-1"></script>
+    <script src="src/main.js?v=20260719-3"></script>
+  </body>
+</html>
